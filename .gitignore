@@ -16,6 +16,7 @@ __pycache__/
 # Dataset dan Video
 data/raw/
 data/processed/
+data/datasets/
 
 # Hasil Pelatihan
 models/
@@ -35,3 +36,8 @@ outputs/
 .DS_Store
 Thumbs.db
 ~
+
+# Deployment assets
+!models/
+models/*
+!models/hog_svm_baseline.joblib
