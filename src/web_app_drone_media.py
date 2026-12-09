@@ -219,26 +219,121 @@ def time_label(t):
 
 
 
+# UI-only helpers. Native Streamlit widgets remain keyboard accessible.
+def compact_time(t):
+    sec = max(0, int(t + 0.5))
+    h, rem = divmod(sec, 3600)
+    m, sec = divmod(rem, 60)
+    return f'{h:02d}:{m:02d}:{sec:02d}' if h else f'{m:02d}:{sec:02d}'
+
+
+def thumbnail(raw):
+    with Image.open(BytesIO(raw)) as im:
+        im.thumbnail((320, 180))
+        out = BytesIO()
+        im.convert('RGB').save(out, format='JPEG', quality=76)
+        return out.getvalue()
+
+
+# Original vector illustration, embedded so no additional asset is needed.
+ILLUSTRATION = '''<svg class="parking-art" viewBox="0 0 270 225" role="img" aria-label="Ilustrasi drone di atas area parkir" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="asphalt" x2="1" y2="1"><stop stop-color="#9eacc0"/><stop offset="1" stop-color="#5b6c82"/></linearGradient><linearGradient id="body" x2="0" y2="1"><stop stop-color="#cde3fa"/><stop offset="1" stop-color="#4b83bf"/></linearGradient></defs>
+<ellipse cx="145" cy="193" rx="108" ry="17" fill="#334155" opacity=".14"/>
+<path d="M29 138L147 88 249 139 130 201Z" fill="url(#asphalt)" stroke="#94a3b8" stroke-width="2"/><path d="M29 138V150L130 213 249 150V139L130 201Z" fill="#65758b"/>
+<path d="M48 145L165 94M84 167L201 115M122 188L236 134" stroke="#f8fafc" stroke-width="3" opacity=".9"/>
+<g transform="translate(77 119) rotate(-25)"><rect x="0" y="0" width="63" height="29" rx="9" fill="#edf3fa" stroke="#778ba5"/><path d="M19 3H43L50 8V21L43 26H19L12 21V8Z" fill="#516b86"/><rect x="23" y="4" width="17" height="21" rx="4" fill="#cbd9e7"/><path d="M2 5H9M2 24H9" stroke="#fff" stroke-width="3"/></g>
+<g transform="translate(146 150) rotate(-25)"><rect width="64" height="30" rx="9" fill="#4085c9" stroke="#23568a"/><path d="M18 3H44L51 9V21L44 27H18L11 21V9Z" fill="#203f5c"/><rect x="22" y="4" width="18" height="22" rx="4" fill="#69a6df"/></g>
+<g fill="#61a34e"><circle cx="224" cy="99" r="22"/><circle cx="239" cy="112" r="16"/><circle cx="210" cy="115" r="18"/></g><path d="M224 117V139" stroke="#75593e" stroke-width="5"/>
+<g transform="translate(94 27)" stroke="#486581" stroke-width="5" stroke-linecap="round"><path d="M14 15L76 47M76 15L14 47"/><path d="M0 15H28M62 15H90M0 47H28M62 47H90" stroke="#8199b7" stroke-width="3"/><ellipse cx="45" cy="31" rx="22" ry="14" fill="url(#body)"/><rect x="38" y="41" width="14" height="10" rx="4" fill="#1f3b58" stroke="none"/><circle cx="45" cy="46" r="3" fill="#92d7f8" stroke="none"/></g>
+<path d="M117 91Q139 108 161 91M124 85Q139 96 154 85" stroke="#3b82f6" stroke-width="2" fill="none" opacity=".7"/>
+</svg>'''
+
+
+def install_styles(st):
+    # Derive custom surfaces from inherited Streamlit text color so changing
+    # the native theme also changes these elements immediately (no theme JS).
+    st.html('''<style>
+    :root {
+      --pk-ink:currentColor;
+      --pk-muted:color-mix(in srgb,currentColor 76%,transparent);
+      --pk-line:color-mix(in srgb,currentColor 17%,transparent);
+      --pk-panel:color-mix(in srgb,#3778c4 9%,transparent);
+      --pk-blue:color-mix(in srgb,#2276d2 64%,currentColor);
+      --pk-green:color-mix(in srgb,#14954a 60%,currentColor);
+      --pk-red:color-mix(in srgb,#d53c47 65%,currentColor);
+      --pk-bluebg:color-mix(in srgb,#2879d5 12%,transparent);
+      --pk-greenbg:color-mix(in srgb,#25a957 13%,transparent);
+      --pk-redbg:color-mix(in srgb,#d64a53 12%,transparent);
+    }
+    .block-container, [data-testid="stMainBlockContainer"] {max-width:1440px; padding-top:5.25rem; padding-bottom:2.5rem;}
+    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap:.8rem;}
+    [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {border:1px dashed var(--pk-line); border-radius:12px; min-height:104px;}
+    [data-testid="stImage"] img {border-radius:10px;}
+    .pk-brand {display:flex; align-items:center; gap:.7rem; color:var(--pk-ink); margin:.1rem 0 .75rem;}
+    .pk-logo {display:grid; place-items:center; flex:0 0 43px; height:43px; border-radius:10px; color:#fff; background:linear-gradient(145deg,#277dea,#104c9a); font-size:1.65rem; font-weight:800; box-shadow:0 3px 8px #0b4caa22;}
+    .pk-brand strong {display:block; font-size:1.03rem; line-height:1.22;}
+    .pk-brand small {display:block; color:var(--pk-muted); font-size:.73rem; line-height:1.45;}
+    .pk-kicker {font-size:.72rem; font-weight:750; letter-spacing:.1em; color:var(--pk-blue); margin-bottom:.35rem;}
+    .pk-title {margin:0 0 .35rem; padding:0; color:var(--pk-ink); font-size:clamp(1.65rem,2.8vw,2.4rem); line-height:1.18; letter-spacing:-.035em; font-weight:760;}
+    .pk-subtitle {margin:0 0 .6rem; color:var(--pk-muted); font-size:.96rem; line-height:1.5;}
+    .pk-home {display:grid; grid-template-columns:minmax(0,1.2fr) minmax(150px,.8fr); align-items:center; gap:1rem; background:var(--pk-panel); border:1px solid var(--pk-line); padding:clamp(1rem,2vw,1.9rem); border-radius:16px;}
+    .pk-steps {display:grid; gap:1.1rem;}
+    .pk-step {display:flex; gap:.75rem; align-items:flex-start;}
+    .pk-number {display:grid; place-items:center; flex:0 0 30px; height:30px; border-radius:50%; background:#1764ba; color:white; font-weight:750; font-size:.88rem;}
+    .pk-step strong {display:block; color:var(--pk-ink); font-size:.98rem; line-height:1.35;}
+    .pk-step p {margin:.24rem 0 0; color:var(--pk-muted); font-size:.87rem; line-height:1.45;}
+    .parking-art {width:100%; max-height:255px;}
+    .pk-legend {display:flex; gap:.85rem 1.4rem; flex-wrap:wrap; align-items:center; color:var(--pk-ink); font-size:.88rem;}
+    .pk-legend.home {border:1px solid var(--pk-line); padding:.9rem 1.1rem; border-radius:12px; margin-top:.1rem;}
+    .pk-dot {display:inline-block; width:.8rem; height:.8rem; border:2px solid; border-radius:3px; vertical-align:-.08rem; margin-right:.4rem;}
+    .pk-metrics {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem;}
+    .pk-metric {display:flex; align-items:center; gap:.85rem; border:1px solid var(--pk-line); border-radius:12px; padding:clamp(.7rem,1.4vw,1.1rem); min-width:0;}
+    .pk-metric.total {background:var(--pk-bluebg); color:var(--pk-blue);}
+    .pk-metric.free {background:var(--pk-greenbg); color:var(--pk-green);}
+    .pk-metric.busy {background:var(--pk-redbg); color:var(--pk-red);}
+    .pk-metric svg {width:30px;height:30px;flex:0 0 30px;}
+    .pk-metric label {display:block; color:var(--pk-ink); font-weight:600; font-size:.83rem; line-height:1.4;}
+    .pk-metric strong {display:block; font-size:clamp(1.6rem,3vw,2.1rem); line-height:1.2; font-weight:760; font-variant-numeric:tabular-nums;}
+    .pk-tech {background:var(--pk-panel); color:var(--pk-muted); border:1px solid var(--pk-line); border-radius:10px; padding:.75rem; font-size:.76rem; line-height:1.5;}
+    @media(max-width:700px){
+      .block-container,[data-testid="stMainBlockContainer"]{padding-top:5.25rem;padding-left:1rem;padding-right:1rem;}
+      .pk-home{grid-template-columns:1fr;} .parking-art{max-height:155px;}
+      .pk-metrics{gap:.4rem;} .pk-metric{display:block;padding:.65rem;} .pk-metric svg{width:22px;height:22px;}
+      .pk-metric label{font-size:.75rem;}
+    }
+    </style>''')
+
+
+def page_heading(st, title, subtitle):
+    # Only static titles and generated numeric text are passed here.
+    st.html(f'<div class="pk-kicker">GIRI LOKA · PARKING CLASSIFICATION</div><h1 class="pk-title">{title}</h1><p class="pk-subtitle">{subtitle}</p>')
+
+
+def legend(st, n=None):
+    meta = f'<span>· &nbsp; {n} slot parkir</span>' if n is not None else ''
+    st.html(f'<div class="pk-legend{" home" if n is not None else ""}"><span><i class="pk-dot" style="border-color:#00c800"></i>Kosong</span><span><i class="pk-dot" style="border-color:#ff3030"></i>Terisi</span>{meta}</div>')
+
+
+def home(st, count):
+    page_heading(st, 'Monitoring keterisian parkir', 'Klasifikasi slot parkir dari foto atau video drone secara otomatis.')
+    st.html('''<section class="pk-home"><div class="pk-steps">
+      <div class="pk-step"><span class="pk-number">1</span><div><strong>Unggah media</strong><p>Pilih foto atau video drone dari panel Pengaturan.</p></div></div>
+      <div class="pk-step"><span class="pk-number">2</span><div><strong>Proses klasifikasi</strong><p>Periksa kesesuaian ROI dan jalankan prediksi HOG-SVM.</p></div></div>
+      <div class="pk-step"><span class="pk-number">3</span><div><strong>Lihat hasil</strong><p>Amati prediksi slot kosong dan terisi pada setiap frame.</p></div></div>
+      </div>'''+ILLUSTRATION+'</section>')
+    legend(st, count)
+
+
+def metrics(st, r):
+    icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 1.5-4h11L19 9M4 16v3m16-3v3M3 10l2-1h14l2 1v6H3zM6 13h2m8 0h2"/></svg>'
+    cards = [('total','Total slot',r['free']+r['busy']),('free','Kosong',r['free']),('busy','Terisi',r['busy'])]
+    st.html('<div class="pk-metrics">'+''.join(f'<div class="pk-metric {css}">{icon}<div><label>{label}</label><strong>{int(value)}</strong></div></div>' for css,label,value in cards)+'</div>')
+
+
 def main():
     import streamlit as st
-    st.set_page_config(page_title='Giri Loka | Parking', page_icon='🅿️', layout='wide', initial_sidebar_state='expanded')
-    st.markdown('''<style>
-    .block-container {max-width: 1480px; padding-top: 2.3rem; padding-bottom: 2rem;}
-    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap: .8rem;}
-    [data-testid="stMetric"] {border: 1px solid rgba(128,128,128,.24); border-radius: 12px; padding: .65rem .9rem;}
-    [data-testid="stImage"] img {border-radius: 9px;}
-    .parking-kicker {font-size: .74rem; letter-spacing: .13em; font-weight: 700; opacity: .67; margin-bottom: .2rem;}
-    .parking-subtitle {opacity: .75; font-size: .91rem; margin: .1rem 0 .6rem;}
-    .parking-legend {display:flex; gap: 1.2rem; flex-wrap: wrap; font-size: .88rem; margin: .3rem 0 .8rem;}
-    .parking-dot {display:inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .4rem;}
-    .parking-empty {border: 1px dashed rgba(128,128,128,.55); border-radius: 14px; text-align: center; padding: 3.2rem 1rem; margin-top: 1rem;}
-    .parking-empty h3 {margin: 0 0 .45rem; padding: 0;}
-    .parking-empty p {opacity: .75; margin:0;}
-    @media (max-width: 640px) {.block-container {padding-top: 2rem;} .parking-empty {padding: 2rem .8rem;}}
-    </style>''', unsafe_allow_html=True)
-    st.markdown('<div class="parking-kicker">GIRI LOKA · PARKING CLASSIFICATION</div>', unsafe_allow_html=True)
-    st.title('Keterisian parkir')
-    st.markdown('<div class="parking-subtitle">Unggah foto atau video drone untuk mengetahui prediksi slot kosong dan terisi.</div>', unsafe_allow_html=True)
+    st.set_page_config(page_title='Giri Loka | Parking Classification', page_icon='🅿️', layout='wide', initial_sidebar_state='expanded')
+    install_styles(st)
 
     @st.cache_resource
     def assets():
@@ -251,24 +346,27 @@ def main():
         return
     w, h, slots = config
     with st.sidebar:
-        st.header('Pengaturan')
+        st.html('<div class="pk-brand"><span class="pk-logo" aria-hidden="true">P</span><div><strong>Giri Loka</strong><small>Parking Classification</small></div></div>')
+        st.subheader('Pengaturan')
         mode = st.radio('Jenis media', ['Gambar', 'Video'], horizontal=True)
         allowed = ['jpg','jpeg','png'] if mode == 'Gambar' else ['mp4','mov','avi']
         limit = MAX_BYTES if mode == 'Gambar' else MAX_VIDEO_BYTES
-        uploaded = st.file_uploader(f'Unggah {mode.lower()}', type=allowed, key=f'upload_{mode}', help=f'Maksimum {limit//(1024*1024)} MiB per file.')
+        uploaded = st.file_uploader(f'Unggah {mode.lower()}', type=allowed, key=f'upload_{mode}', max_upload_size=limit//(1024*1024), help=f'Maksimum {limit//(1024*1024)} MiB per file.')
         if mode == 'Video':
-            interval = int(st.number_input('Interval frame (detik)', min_value=1, max_value=3600, value=30, step=10, help='Contoh 30: ambil satu frame setiap 30 detik.'))
-            start = float(st.number_input('Mulai pada detik', min_value=0.0, value=0.0, step=1.0))
+            interval = int(st.number_input('Interval pengambilan frame (detik)', min_value=1, max_value=3600, value=30, step=10, help='Contoh 30: ambil satu frame setiap 30 detik.'))
+            start = float(st.number_input('Mulai dari detik', min_value=0.0, value=0.0, step=1.0))
         else:
             interval, start = None, 0.0
+        actions = st.container()
         with st.expander('Petunjuk penggunaan'):
             st.write(f'Gunakan citra drone {w} × {h} piksel dari posisi, arah, dan zoom yang sesuai dengan anotasi {len(slots)} slot.')
             st.write('Periksa poligon kuning. Sistem tidak mencari atau melacak slot secara otomatis. Pada video, pastikan posisi kamera sesuai di setiap frame.')
             st.write(f'Video diproses sebagai gambar sampel, maksimal {MAX_SAMPLES} frame per proses; bukan video keluaran penuh.')
-        st.caption('HOG-SVM · CNRPark · Perspective warp')
+            st.caption('Tema: buka menu ⋮ di kanan atas, lalu pilih Light atau Dark.')
+        st.html(f'<div class="pk-tech"><b>HOG-SVM · CNRPark</b><br>Perspective warp · {len(slots)} slot</div>')
 
     def clear_media():
-        for k in ('media_key', 'media_preview', 'media_result', 'media_params'):
+        for k in ('media_key','media_preview','media_result','media_params','parking_frame_index'):
             st.session_state.pop(k, None)
 
     if uploaded is None or not 0 < uploaded.size <= limit:
@@ -276,7 +374,7 @@ def main():
         if uploaded is not None:
             st.error('Ukuran file melebihi batas atau file kosong.')
         else:
-            st.markdown('<div class="parking-empty"><h3>Belum ada media</h3><p>Pilih gambar atau video melalui panel Pengaturan untuk memulai.</p></div>', unsafe_allow_html=True)
+            home(st, len(slots))
         return
     # Content identity; never keep a second raw copy of the entire video.
     with uploaded.getbuffer() as buf:
@@ -288,6 +386,7 @@ def main():
     params = (key, interval, start)
     if st.session_state.get('media_params') != params:
         st.session_state.pop('media_result', None)
+        st.session_state['parking_frame_index'] = 0
         st.session_state['media_params'] = params
 
     try:
@@ -309,17 +408,15 @@ def main():
             cached = (preview_key, fps, n, preview)
             st.session_state['media_preview'] = cached
         _, fps, n, preview = cached
-        if mode == 'Video':
-            indices = sample_indices(fps, n, interval, start)
-            with st.sidebar:
-                st.caption(f'Durasi nominal {time_label(n/fps)} · {fps:.2f} FPS')
-                st.write(f'**{len(indices)} frame** · {len(indices)*len(slots)} prediksi slot')
-        else:
-            with st.sidebar:
+        with actions:
+            if mode == 'Video':
+                indices = sample_indices(fps, n, interval, start)
+                st.caption(f'Durasi {compact_time(n/fps)} · {len(indices)} frame sampel')
+            else:
                 st.caption(f'{w} × {h} piksel · {len(slots)} slot')
-        with st.sidebar:
             confirmed = st.checkbox('Posisi ROI sudah sesuai', key=f'confirm_{mode}_{digest}_{start}', help='Periksa garis kuning pada pratinjau. Untuk video, posisi ROI harus sesuai sepanjang sampel.')
-            run = st.button('Proses media', type='primary', use_container_width=True, disabled=not confirmed)
+            has_result = bool(st.session_state.get('media_result'))
+            run = st.button('Proses ulang' if has_result else f'Proses {mode.lower()}', type='primary', width='stretch', disabled=not confirmed, key='process_media')
         if run:
             st.session_state.pop('media_result', None)
             with st.spinner('Memproses media dengan HOG-SVM...'):
@@ -335,7 +432,8 @@ def main():
                     finally:
                         bar.empty()
                 st.session_state['media_result'] = results
-                st.session_state[f'frame_select_{digest}_{interval}_{start}'] = 0
+                st.session_state['parking_frame_index'] = 0
+            st.rerun()
     except (ValueError, OSError, cv2.error) as exc:
         st.session_state.pop('media_result', None)
         st.error(str(exc))
@@ -347,59 +445,58 @@ def main():
 
     results = st.session_state.get('media_result')
     if not results or not confirmed:
-        st.subheader('Pratinjau area parkir')
-        st.caption('Periksa apakah garis kuning mengikuti batas slot. Konfirmasi melalui panel Pengaturan, lalu pilih Proses media.')
-        st.image(preview, use_container_width=True)
+        page_heading(st, 'Periksa area parkir', 'Pastikan garis kuning mengikuti batas slot, lalu konfirmasi dan proses media melalui panel Pengaturan.')
+        st.image(preview, width='stretch')
         return
 
-    heading, view = st.columns([2, 1])
-    with heading:
-        st.subheader('Hasil klasifikasi')
-        if mode == 'Video':
-            st.caption(f'{len(results)} frame berhasil diproses · interval {interval} detik')
-        else:
-            st.caption('1 gambar berhasil diproses')
-    with view:
-        show = st.radio('Tampilan gambar', ['Hasil', 'Asli', 'Bandingkan'], horizontal=True, label_visibility='collapsed', key=f'view_{digest}_{interval}_{start}')
+    count = len(results)
+    i = max(0, min(count-1, int(st.session_state.get('parking_frame_index',0))))
+    r = results[i]
+    page_heading(st, f'Hasil klasifikasi ({mode.lower()})', f'{count} frame berhasil diproses · interval {interval} detik' if mode == 'Video' else 'Prediksi keterisian slot parkir pada gambar yang diunggah.')
+    metrics(st, r)
+
+    def select_frame(j):
+        st.session_state['parking_frame_index'] = max(0,min(count-1,j))
 
     if mode == 'Video':
-        selection_key = f'frame_select_{digest}_{interval}_{start}'
-        if selection_key not in st.session_state or not 0 <= st.session_state[selection_key] < len(results):
-            st.session_state[selection_key] = 0
-        def move(delta):
-            st.session_state[selection_key] = max(0, min(len(results)-1, st.session_state[selection_key]+delta))
-        pos = st.session_state[selection_key]
-        prev, selector, nxt = st.columns([1, 6, 1])
-        with prev:
-            st.button('←', key=f'prev_{selection_key}', help='Frame sebelumnya', disabled=pos==0, on_click=move, args=(-1,), use_container_width=True)
-        with selector:
-            i = st.selectbox('Waktu frame', list(range(len(results))), format_func=lambda j: f'{j+1}/{len(results)}  ·  {time_label(results[j]["second"])}', key=selection_key, label_visibility='collapsed')
-        with nxt:
-            st.button('→', key=f'next_{selection_key}', help='Frame berikutnya', disabled=pos==len(results)-1, on_click=move, args=(1,), use_container_width=True)
-    else:
-        i = 0
-    r = results[i]
-    total = r['free'] + r['busy']
-    a,b,c = st.columns(3)
-    a.metric('Total slot', total)
-    b.metric('Prediksi kosong', r['free'])
-    c.metric('Prediksi terisi', r['busy'])
-    st.markdown('<div class="parking-legend"><span><i class="parking-dot" style="background:#00c800"></i>Kosong</span><span><i class="parking-dot" style="background:#ff0000"></i>Terisi</span></div>', unsafe_allow_html=True)
-    if show == 'Bandingkan':
-        a,b = st.columns(2)
-        a.image(r['original'], caption='Gambar asli', use_container_width=True)
-        b.image(r['annotated'], caption='Hasil klasifikasi', use_container_width=True)
-    elif show == 'Asli':
-        st.image(r['original'], use_container_width=True)
-    else:
-        st.image(r['annotated'], use_container_width=True)
-    ext = 'jpg' if mode == 'Video' else 'png'
-    st.download_button('Unduh hasil klasifikasi', r['annotated'], f'hasil_frame_{r["index"]:08d}.{ext}', f'image/{"jpeg" if ext=="jpg" else "png"}')
+        with st.container(border=True):
+            prev, mid, nxt = st.columns([1,5,1], vertical_alignment='center')
+            prev.button('←', key='frame_prev', help='Frame sebelumnya', disabled=i==0, on_click=select_frame, args=(i-1,), width='stretch')
+            mid.markdown(f'<div style="text-align:center;font-weight:650">Frame {i+1} / {count} · {compact_time(r["second"])}</div>', unsafe_allow_html=True)
+            nxt.button('→', key='frame_next', help='Frame berikutnya', disabled=i==count-1, on_click=select_frame, args=(i+1,), width='stretch')
+            # Explicit key per active result: selecting thumbnails/arrows keeps the jump control in sync.
+            jump_key = f'jump_{digest}_{interval}_{start}_{i}'
+            def jump():
+                select_frame(st.session_state[jump_key])
+            st.selectbox('Lompat ke frame', range(count), index=i, format_func=lambda j:f'{j+1:02d} · {compact_time(results[j]["second"])}', key=jump_key, on_change=jump)
+
+    with st.container(border=True):
+        left, right = st.columns([3,2], vertical_alignment='center')
+        with left:
+            show = st.segmented_control('Tampilan gambar', ['Hasil klasifikasi','Gambar asli','Bandingkan'], default='Hasil klasifikasi', key='parking_view', label_visibility='collapsed', selection_mode='single') or 'Hasil klasifikasi'
+        ext = 'jpg' if mode == 'Video' else 'png'
+        right.download_button('Unduh hasil', r['annotated'], f'hasil_frame_{r["index"]:08d}.{ext}', f'image/{"jpeg" if ext=="jpg" else "png"}', width='stretch')
+        if show == 'Bandingkan':
+            a,b = st.columns(2)
+            a.image(r['original'], caption='Gambar asli', width='stretch')
+            b.image(r['annotated'], caption='Hasil klasifikasi', width='stretch')
+        elif show == 'Gambar asli':
+            st.image(r['original'], width='stretch')
+        else:
+            st.image(r['annotated'], width='stretch')
+        legend(st)
+        if mode == 'Video':
+            st.caption('Pilih waktu pada thumbnail untuk berpindah frame.')
+            # Only five thumbnails are decoded/displayed at a time.
+            first = max(0,min(i-2,count-5))
+            visible = list(range(first,min(count,first+5)))
+            for col,j in zip(st.columns(len(visible)),visible):
+                col.image(thumbnail(results[j]['annotated']), width='stretch')
+                col.button(compact_time(results[j]['second']), key=f'thumb_{j}', type='primary' if j==i else 'secondary', on_click=select_frame, args=(j,), width='stretch', help=f'Frame {j+1} dari {count}')
     with st.expander('Periksa kesesuaian ROI'):
-        # The preview always represents the initial sampling frame, not the selected result.
         st.caption('Pratinjau ROI kuning pada frame awal yang dipilih.')
-        st.image(preview, use_container_width=True)
-    st.caption('Hasil merupakan prediksi. Untuk video, waktu dihitung dari indeks frame/FPS (nominal); periksa kesesuaian ROI setiap frame.')
+        st.image(preview, width='stretch')
+    st.caption('Hasil merupakan prediksi. Pada video, waktu dihitung dari indeks frame/FPS (nominal). Periksa kesesuaian ROI setiap frame.')
 
 
 if __name__ == '__main__':
