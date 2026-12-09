@@ -1,7 +1,9 @@
-"""Evaluate ROI methods with manually verified development labels.
-Place beside preview_roi.py and hog_features.py in src/.
-Commands: prepare, label, evaluate. Run only on development recordings.
-"""
+description=(
+    "Evaluate ROI methods using manually verified ground truth. "
+    "Commands: prepare, label, evaluate. "
+    "Run from the project root."
+)
+
 import argparse
 import csv
 import hashlib
@@ -14,8 +16,8 @@ import numpy as np
 from sklearn.metrics import (accuracy_score, balanced_accuracy_score,
                              precision_score, recall_score, f1_score,
                              confusion_matrix)
-from preview_roi import crops, METHODS, ROOT, save_image
-from hog_features import preprocess_image, extract_hog
+from .preview_roi import crops, METHODS, ROOT, save_image
+from src.hog_features import preprocess_image, extract_hog
 
 FIELDS = ['frame_index', 'second', 'slot_id', 'ground_truth']
 

@@ -108,7 +108,7 @@ def classify(frame, config, model):
     return draw_overlay(frame, slots, preds), int(np.sum(preds == 0)), int(np.sum(preds == 1))
 
 
-MAX_VIDEO_BYTES = 200 * 1024 * 1024
+MAX_VIDEO_BYTES = 1024 * 1024 * 1024
 MAX_SAMPLES = 60
 MAX_RESULT_BYTES = 48 * 1024 * 1024
 
@@ -116,7 +116,9 @@ MAX_RESULT_BYTES = 48 * 1024 * 1024
 @contextmanager
 def open_video(uploaded):
     if not 0 < uploaded.size <= MAX_VIDEO_BYTES:
-        raise ValueError('Ukuran video maksimum 200 MiB.')
+        raise ValueError(
+            f'Ukuran video maksimum {MAX_VIDEO_BYTES // (1024 * 1024)} MiB.'
+        )
     suffix = Path(uploaded.name).suffix.lower()
     if suffix not in {'.mp4', '.mov', '.avi'}:
         raise ValueError('Format video tidak didukung.')

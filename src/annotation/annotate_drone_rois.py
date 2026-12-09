@@ -1,6 +1,6 @@
 """Place beside annotate_rois.py in src/. Reuses its annotation UI."""
 import cv2
-import annotate_rois as roi
+from . import annotate_rois as roi
 
 ROOT = roi.ROOT
 roi.DEFAULT_VIDEO = ROOT / 'data/raw/giri-loka/drone/parkir_drone.mp4'

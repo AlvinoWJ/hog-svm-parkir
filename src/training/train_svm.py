@@ -22,7 +22,7 @@ from sklearn.metrics import (
 # 1. KONFIGURASI DIREKTORI
 # ==========================================
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 DATA_PATH = ROOT / "data/processed/cnrpark_hog.npz"
 MODEL_DIR = ROOT / "models"
