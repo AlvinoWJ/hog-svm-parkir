@@ -7,9 +7,9 @@ from pathlib import Path
 import cv2
 import joblib
 import numpy as np
-from hog_features import preprocess_image, extract_hog
+from src.hog_features import preprocess_image, extract_hog
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 METHODS = ('bounding', 'masking', 'warp')
 
 

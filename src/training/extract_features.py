@@ -5,10 +5,10 @@ import csv
 import cv2
 import numpy as np
 
-from hog_features import preprocess_image, extract_hog
+from src.hog_features import preprocess_image, extract_hog
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 MANIFEST = ROOT / "outputs" / "manifest_cnrpark.csv"
 PROCESSED = ROOT / "data" / "processed"

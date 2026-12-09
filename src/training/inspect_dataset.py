@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 
 # Direktori proyek
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DATASET = ROOT / "data" / "raw" / "cnrpark"
 OUTPUT = ROOT / "outputs"
 

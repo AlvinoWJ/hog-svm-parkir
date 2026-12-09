@@ -16,7 +16,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_VIDEO = ROOT / "data" / "raw" / "giri-loka" / "parkir_hp.mp4"
 CONFIG_FILE = ROOT / "data" / "annotations" / "giri_loka_rois.json"
 OVERVIEW_FILE = ROOT / "outputs" / "roi_overview.jpg"
